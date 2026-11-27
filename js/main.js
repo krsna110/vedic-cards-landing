@@ -157,6 +157,67 @@ if (gallery && track && slides.length && markersNav) {
   if ("onscrollend" in window) {
     track.addEventListener("scrollend", onSettle);
   }
+
+  // Accessible auto-scroll (respects reduced motion, hover/focus, and Pause/Play button)
+  const autoplayToggle = gallery.querySelector("[data-autoplay-toggle]");
+  let userPaused = prefersNoMotion;
+  let pointerOrFocusPaused = false;
+  let galleryInView = true;
+  let autoplayTimer = null;
+
+  function syncToggleUI() {
+    if (!autoplayToggle) return;
+    autoplayToggle.textContent = userPaused ? "Play" : "Pause";
+    autoplayToggle.setAttribute("aria-label", userPaused ? "Play auto-scroll" : "Pause auto-scroll");
+  }
+
+  function stopAutoplay() {
+    if (autoplayTimer) {
+      clearInterval(autoplayTimer);
+      autoplayTimer = null;
+    }
+  }
+
+  function startAutoplay() {
+    stopAutoplay();
+    const lightboxOpen = document.querySelector("#classroom-lightbox")?.open;
+    if (userPaused || pointerOrFocusPaused || !galleryInView || lightboxOpen || document.hidden) return;
+    autoplayTimer = setInterval(() => {
+      scrollToSlide(nearestIndex() + 1);
+    }, 3500);
+  }
+
+  syncToggleUI();
+  autoplayToggle?.addEventListener("click", () => {
+    userPaused = !userPaused;
+    syncToggleUI();
+    if (userPaused) stopAutoplay();
+    else startAutoplay();
+  });
+
+  gallery.addEventListener("pointerenter", () => { pointerOrFocusPaused = true; stopAutoplay(); });
+  gallery.addEventListener("pointerleave", () => { pointerOrFocusPaused = false; startAutoplay(); });
+  gallery.addEventListener("focusin", () => { pointerOrFocusPaused = true; stopAutoplay(); });
+  gallery.addEventListener("focusout", (e) => {
+    if (!gallery.contains(e.relatedTarget)) {
+      pointerOrFocusPaused = false;
+      startAutoplay();
+    }
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stopAutoplay();
+    else startAutoplay();
+  });
+
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver((entries) => {
+      galleryInView = entries[0]?.isIntersecting ?? true;
+      if (galleryInView) startAutoplay();
+      else stopAutoplay();
+    }, { threshold: 0.25 }).observe(gallery);
+  } else {
+    startAutoplay();
+  }
 }
 
 const lightbox = document.querySelector("#classroom-lightbox");

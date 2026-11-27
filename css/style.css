@@ -883,6 +883,13 @@ h2 em {
   border-color: var(--saffron);
 }
 
+.gallery-toggle {
+  padding: 0 16px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
 .gallery-track {
   display: flex;
   gap: 18px;
@@ -891,8 +898,11 @@ h2 em {
   overscroll-behavior-x: contain;
   touch-action: manipulation;
   padding: 8px 4px 16px;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(224, 185, 122, 0.5) transparent;
+  scrollbar-width: none;
+}
+
+.gallery-track::-webkit-scrollbar {
+  display: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {
