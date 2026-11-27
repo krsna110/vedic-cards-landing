@@ -1034,19 +1034,20 @@ h2 em {
   text-align: center;
 }
 
-/* 6. What You'll Learn + Audience (Luxury Parchment Redesign) */
+/* 6. What You'll Learn + Audience (Reference-Matched Luxury Parchment) */
 .learn-band {
   position: relative;
   overflow: clip;
   background-color: #f8f1e6;
   background-image:
-    radial-gradient(circle at 82% 24%, rgba(224, 185, 122, 0.16), transparent 46%),
-    radial-gradient(circle at 14% 78%, rgba(201, 111, 30, 0.08), transparent 44%),
-    linear-gradient(180deg, rgba(248, 241, 230, 0.86), rgba(248, 241, 230, 0.92)),
-    url("../assets/images/learn-celestial-motif.webp");
+    radial-gradient(circle at 86% 18%, rgba(224, 185, 122, 0.2), transparent 44%),
+    radial-gradient(circle at 12% 88%, rgba(201, 111, 30, 0.12), transparent 42%),
+    radial-gradient(circle at 88% 88%, rgba(201, 111, 30, 0.14), transparent 36%),
+    linear-gradient(180deg, rgba(248, 241, 230, 0.84), rgba(248, 241, 230, 0.9)),
+    url("../assets/images/celestial-paper-bg.webp");
   background-size: cover;
-  background-position: left bottom;
-  padding: 104px 0;
+  background-position: center;
+  padding: 96px 0 112px;
 }
 
 .learn-inner {
@@ -1056,34 +1057,39 @@ h2 em {
 
 .learn-decor {
   position: absolute;
-  color: rgba(183, 141, 87, 0.34);
   pointer-events: none;
   z-index: 1;
 }
 
 .learn-bg-wheel {
-  top: 32px;
-  right: -70px;
-  opacity: 0.55;
-}
-
-.learn-bg-leaves {
-  top: 18px;
-  left: -18px;
+  top: -28px;
+  right: -76px;
+  color: rgba(183, 141, 87, 0.34);
   opacity: 0.65;
 }
 
-.learn-bg-books {
-  bottom: 24px;
-  left: 24px;
-  opacity: 0.52;
+.learn-prop-bell {
+  top: -8px;
+  left: -12px;
+  width: clamp(120px, 16vw, 225px);
+  height: auto;
+  filter: drop-shadow(0 12px 24px rgba(74, 53, 42, 0.18));
 }
 
-.learn-bg-diya {
-  bottom: 22px;
-  right: 26px;
-  color: rgba(169, 86, 19, 0.38);
-  opacity: 0.65;
+.learn-prop-books {
+  bottom: -10px;
+  left: -12px;
+  width: clamp(140px, 17vw, 240px);
+  height: auto;
+  filter: drop-shadow(0 14px 26px rgba(74, 53, 42, 0.2));
+}
+
+.learn-prop-diya {
+  bottom: -8px;
+  right: -12px;
+  width: clamp(120px, 14vw, 200px);
+  height: auto;
+  filter: drop-shadow(0 12px 28px rgba(201, 111, 30, 0.25));
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1091,15 +1097,31 @@ h2 em {
     animation: slow-spin 130s linear infinite;
   }
 
-  .learn-bg-books,
-  .learn-bg-diya {
-    animation: decor-float 7s ease-in-out infinite alternate;
+  .learn-prop-bell {
+    transform-origin: top center;
+    animation: bell-sway 7s ease-in-out infinite alternate;
   }
+
+  .learn-prop-diya {
+    animation: decor-float 6s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes bell-sway {
+  from { transform: rotate(-1.2deg); }
+  to { transform: rotate(1.2deg); }
 }
 
 @keyframes decor-float {
   from { transform: translateY(0); }
-  to { transform: translateY(-6px); }
+  to { transform: translateY(-5px); }
+}
+
+.learn-celestial-crest {
+  color: var(--gold);
+  margin: 0 auto 6px;
+  display: flex;
+  justify-content: center;
 }
 
 .learn-grid {
@@ -1112,20 +1134,25 @@ h2 em {
   display: flex;
   flex-direction: column;
   background: var(--cream);
-  border: 1px solid rgba(183, 141, 87, 0.52);
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0 12px 28px rgba(74, 53, 42, 0.06);
+  border: 1px solid rgba(183, 141, 87, 0.6);
+  outline: 1px solid rgba(183, 141, 87, 0.28);
+  outline-offset: -5px;
+  border-radius: 14px;
+  padding: 8px 8px 0;
+  box-shadow: 0 14px 32px rgba(74, 53, 42, 0.08);
   transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
 }
 
-.learn-card-media {
+/* Mughal/Rajasthani Arched Visual Frame */
+.learn-card-arch {
   overflow: hidden;
   background: var(--ivory);
-  border-bottom: 1px solid rgba(183, 141, 87, 0.3);
+  border: 1px solid rgba(183, 141, 87, 0.55);
+  border-radius: 50% 50% 4px 4px / 34% 34% 4px 4px;
+  box-shadow: inset 0 0 18px rgba(74, 53, 42, 0.08);
 }
 
-.learn-card-media img {
+.learn-card-arch img {
   width: 100%;
   aspect-ratio: 4 / 3;
   object-fit: cover;
@@ -1134,9 +1161,14 @@ h2 em {
 
 .learn-card-body {
   position: relative;
-  padding: 24px 16px 20px;
+  padding: 26px 12px 14px;
   text-align: center;
   flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
 }
 
 .learn-badge {
@@ -1147,38 +1179,65 @@ h2 em {
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: var(--cream);
+  background: radial-gradient(circle at 35% 30%, #fffaf2, #e8cfa4);
   border: 1px solid var(--gold);
-  color: var(--saffron);
+  color: var(--ink);
   font-family: var(--serif);
   font-size: 0.9375rem;
   font-weight: 600;
   display: grid;
   place-items: center;
-  box-shadow: 0 4px 12px rgba(74, 53, 42, 0.08);
+  box-shadow: 0 4px 12px rgba(74, 53, 42, 0.14);
 }
 
 .learn-card-body p {
   margin: 0;
   font-size: 0.84rem;
-  line-height: 1.55;
+  line-height: 1.5;
   color: var(--ink);
+}
+
+.card-lotus {
+  color: var(--gold);
+  opacity: 0.85;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .learn-card:hover {
     transform: translateY(-5px);
     border-color: var(--gold);
-    box-shadow: 0 20px 44px rgba(183, 141, 87, 0.22);
+    box-shadow: 0 22px 46px rgba(183, 141, 87, 0.24);
   }
 
-  .learn-card:hover .learn-card-media img {
+  .learn-card:hover .learn-card-arch img {
     transform: scale(1.05);
   }
 }
 
+.lotus-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin: 44px auto 20px;
+  max-width: 420px;
+  color: var(--gold);
+}
+
+.lotus-divider::before,
+.lotus-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(183, 141, 87, 0.65), transparent);
+}
+
 .audience-block {
-  margin-top: 84px;
+  margin-top: 0;
+}
+
+.audience-block .section-heading {
+  margin-bottom: 34px;
 }
 
 .audience-grid {
@@ -1191,9 +1250,9 @@ h2 em {
   padding: 26px 16px;
   text-align: center;
   background: rgba(251, 248, 242, 0.95);
-  border: 1px solid rgba(183, 141, 87, 0.45);
+  border: 1px solid rgba(183, 141, 87, 0.5);
   border-radius: 12px;
-  box-shadow: 0 10px 26px rgba(74, 53, 42, 0.05);
+  box-shadow: 0 10px 26px rgba(74, 53, 42, 0.06);
   transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
@@ -1201,7 +1260,7 @@ h2 em {
   .audience-grid article:hover {
     transform: translateY(-4px);
     border-color: var(--gold);
-    box-shadow: 0 16px 36px rgba(183, 141, 87, 0.18);
+    box-shadow: 0 18px 38px rgba(183, 141, 87, 0.2);
   }
 }
 
@@ -1831,10 +1890,11 @@ footer {
     grid-column: 1 / -1;
   }
 
-  .learn-bg-books,
-  .learn-bg-diya {
-    opacity: 0.28;
-    transform: scale(0.75);
+  .learn-prop-bell,
+  .learn-prop-books,
+  .learn-prop-diya {
+    opacity: 0.42;
+    width: 96px;
   }
 
   .audience-grid {
