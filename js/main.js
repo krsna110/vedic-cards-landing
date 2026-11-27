@@ -58,7 +58,7 @@ document.querySelectorAll("[data-pending-policy]").forEach((link) => {
 
 // Progressive section reveal + staggered group entrances (respects reduced motion)
 const prefersNoMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const staggerSelectors = [".info-strip-grid", ".card-grid", ".learn-pillars", ".audience-grid", ".cert-grid"];
+const staggerSelectors = [".info-strip-grid", ".card-grid", ".learn-grid", ".audience-grid", ".cert-grid"];
 
 staggerSelectors.forEach((sel) => {
   const group = document.querySelector(sel);
