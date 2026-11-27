@@ -77,3 +77,111 @@ if (!prefersNoMotion && "IntersectionObserver" in window) {
     revealObserver.observe(el);
   });
 }
+
+// Classroom snap-carousel controls, markers & native <dialog> lightbox
+const gallery = document.querySelector(".classroom-gallery");
+const track = gallery?.querySelector(".gallery-track");
+const slides = track ? Array.from(track.querySelectorAll(".gallery-slide")) : [];
+const markersNav = gallery?.querySelector(".gallery-markers");
+const statusEl = gallery?.querySelector('[role="status"]');
+
+if (gallery && track && slides.length && markersNav) {
+  let activeIndex = 0;
+  let settleTimer;
+
+  const markers = slides.map((slide, index) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.setAttribute("aria-label", slide.dataset.markerName || `Photo ${index + 1}`);
+    if (index === 0) btn.setAttribute("aria-current", "true");
+    btn.addEventListener("click", () => scrollToSlide(index));
+    markersNav.appendChild(btn);
+    return btn;
+  });
+
+  function nearestIndex() {
+    const center = track.scrollLeft + track.clientWidth / 2;
+    let best = 0;
+    let bestDist = Infinity;
+    slides.forEach((slide, idx) => {
+      const slideCenter = slide.offsetLeft + slide.offsetWidth / 2;
+      const dist = Math.abs(center - slideCenter);
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = idx;
+      }
+    });
+    return best;
+  }
+
+  function updateMarkers(idx) {
+    if (idx === activeIndex) return;
+    activeIndex = idx;
+    markers.forEach((m, i) => {
+      if (i === idx) m.setAttribute("aria-current", "true");
+      else m.removeAttribute("aria-current");
+    });
+  }
+
+  function scrollToSlide(idx) {
+    const target = slides[(idx + slides.length) % slides.length];
+    const left = target.offsetLeft - (track.clientWidth - target.offsetWidth) / 2;
+    track.scrollTo({
+      left,
+      behavior: prefersNoMotion ? "auto" : "smooth",
+    });
+    updateMarkers((idx + slides.length) % slides.length);
+  }
+
+  gallery.querySelectorAll(".gallery-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const dir = btn.dataset.direction === "next" ? 1 : -1;
+      scrollToSlide(nearestIndex() + dir);
+    });
+  });
+
+  const onSettle = () => {
+    const idx = nearestIndex();
+    updateMarkers(idx);
+    if (statusEl) statusEl.textContent = `Classroom photo ${idx + 1} of ${slides.length}`;
+  };
+
+  track.addEventListener("scroll", () => {
+    requestAnimationFrame(() => updateMarkers(nearestIndex()));
+    if (!("onscrollend" in window)) {
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(onSettle, 140);
+    }
+  }, { passive: true });
+
+  if ("onscrollend" in window) {
+    track.addEventListener("scrollend", onSettle);
+  }
+}
+
+const lightbox = document.querySelector("#classroom-lightbox");
+const lightboxImg = document.querySelector("#lightbox-image");
+const lightboxCaption = document.querySelector("#lightbox-caption");
+
+if (lightbox && lightboxImg && lightboxCaption) {
+  document.querySelectorAll("[data-lightbox-src]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      lightboxImg.src = btn.dataset.lightboxSrc || "";
+      lightboxImg.alt = btn.dataset.lightboxAlt || "";
+      lightboxCaption.textContent = btn.dataset.lightboxAlt || "";
+      lightbox.showModal();
+    });
+  });
+
+  if (!("closedBy" in HTMLDialogElement.prototype)) {
+    const outside = (e) => {
+      const r = lightbox.getBoundingClientRect();
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    };
+    let pressedOutside = false;
+    lightbox.addEventListener("pointerdown", (e) => { pressedOutside = outside(e); });
+    lightbox.addEventListener("pointerup", (e) => {
+      if (pressedOutside && outside(e)) lightbox.close();
+    });
+  }
+}
