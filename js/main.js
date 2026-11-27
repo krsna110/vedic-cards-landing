@@ -56,8 +56,18 @@ document.querySelectorAll("[data-pending-policy]").forEach((link) => {
   });
 });
 
-// Progressive section reveal (respects reduced motion, never hides content permanently)
+// Progressive section reveal + staggered group entrances (respects reduced motion)
 const prefersNoMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const staggerSelectors = [".info-strip-grid", ".card-grid", ".learn-pillars", ".audience-grid", ".cert-grid"];
+
+staggerSelectors.forEach((sel) => {
+  const group = document.querySelector(sel);
+  if (!group) return;
+  group.setAttribute("data-stagger-group", "");
+  Array.from(group.children).forEach((child, i) => {
+    child.style.setProperty("--stagger-i", String(i));
+  });
+});
 
 if (!prefersNoMotion && "IntersectionObserver" in window) {
   document.documentElement.classList.add("js-reveal-ready");
@@ -73,8 +83,47 @@ if (!prefersNoMotion && "IntersectionObserver" in window) {
     { threshold: 0.08, rootMargin: "0px 0px -20px 0px" }
   );
 
-  document.querySelectorAll(".reveal-block").forEach((el) => {
+  document.querySelectorAll(".reveal-block, [data-stagger-group]").forEach((el) => {
     revealObserver.observe(el);
+  });
+}
+
+// Fallback scroll progress bar for browsers without CSS scroll() timeline
+if (!prefersNoMotion && !(typeof CSS !== "undefined" && CSS.supports("animation-timeline: scroll()"))) {
+  let ticking = false;
+  window.addEventListener("scroll", () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      document.documentElement.style.setProperty("--scroll-progress", pct.toFixed(4));
+      ticking = false;
+    });
+  }, { passive: true });
+}
+
+// Desktop-only 3D perspective card tilt (lighter on mobile phones)
+const canTilt =
+  !prefersNoMotion &&
+  window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+if (canTilt) {
+  document.querySelectorAll(".category-card, .cert-card, .enroll-panel, .hero-mentor-frame").forEach((card) => {
+    card.classList.add("tilt-card");
+    card.addEventListener("pointermove", (e) => {
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      card.style.setProperty("--rx", `${(-y * 5.5).toFixed(2)}deg`);
+      card.style.setProperty("--ry", `${(x * 6.5).toFixed(2)}deg`);
+      card.classList.add("is-tilting");
+    });
+    card.addEventListener("pointerleave", () => {
+      card.classList.remove("is-tilting");
+      card.style.removeProperty("--rx");
+      card.style.removeProperty("--ry");
+    });
   });
 }
 
