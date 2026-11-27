@@ -1246,47 +1246,148 @@ h2 em {
   gap: 16px;
 }
 
-.audience-grid article {
-  padding: 26px 16px;
-  text-align: center;
-  background: rgba(251, 248, 242, 0.95);
-  border: 1px solid rgba(183, 141, 87, 0.5);
-  border-radius: 12px;
-  box-shadow: 0 10px 26px rgba(74, 53, 42, 0.06);
+.audience-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--cream);
+  border: 1px solid rgba(183, 141, 87, 0.58);
+  outline: 1px solid rgba(183, 141, 87, 0.28);
+  outline-offset: -5px;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 12px 30px rgba(74, 53, 42, 0.07);
   transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
+.audience-media {
+  position: relative;
+  overflow: hidden;
+  background: var(--ivory);
+}
+
+.audience-media::after {
+  content: "";
+  position: absolute;
+  left: -8%;
+  right: -8%;
+  bottom: -1px;
+  height: 20px;
+  background: var(--cream);
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  border-top: 1px solid rgba(183, 141, 87, 0.45);
+}
+
+.audience-media img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  transition: transform 0.45s ease;
+}
+
+.audience-body {
+  position: relative;
+  padding: 26px 14px 22px;
+  text-align: center;
+  flex: 1;
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .audience-grid article:hover {
+  .audience-card:hover {
     transform: translateY(-4px);
     border-color: var(--gold);
-    box-shadow: 0 18px 38px rgba(183, 141, 87, 0.2);
+    box-shadow: 0 20px 42px rgba(183, 141, 87, 0.22);
+  }
+
+  .audience-card:hover .audience-media img {
+    transform: scale(1.04);
   }
 }
 
 .audience-icon {
-  width: 48px;
-  height: 48px;
-  margin: 0 auto;
+  position: absolute;
+  top: -22px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 35%, #fffaf2, #efe1cb);
-  border: 1px solid rgba(183, 141, 87, 0.55);
+  border: 1px solid var(--gold);
   color: var(--saffron);
   display: grid;
   place-items: center;
+  box-shadow: 0 4px 12px rgba(74, 53, 42, 0.12);
+  z-index: 2;
 }
 
-.audience-grid h3 {
+.audience-card h3 {
   font-family: var(--serif);
-  font-weight: 400;
+  font-weight: 500;
   font-size: 1.25rem;
-  margin: 14px 0 6px;
+  margin: 4px 0 6px;
 }
 
-.audience-grid p {
-  font-size: 0.78rem;
+.audience-card p {
+  font-size: 0.8125rem;
+  line-height: 1.5;
   color: var(--muted);
   margin: 0;
+}
+
+/* Laptop 768px-1199px: 3 cards row 1, 2 centered row 2 */
+@media (max-width: 1199px) and (min-width: 768px) {
+  .audience-grid {
+    grid-template-columns: repeat(6, 1fr);
+  }
+
+  .audience-card {
+    grid-column: span 2;
+  }
+
+  .audience-card:nth-child(4) {
+    grid-column: 2 / span 2;
+  }
+
+  .audience-card:nth-child(5) {
+    grid-column: 4 / span 2;
+  }
+}
+
+/* Tablet 600px-767px: 2 per row, last centered */
+@media (max-width: 767px) and (min-width: 600px) {
+  .audience-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .audience-card:last-child {
+    grid-column: 1 / -1;
+    max-width: 360px;
+    justify-self: center;
+    width: 100%;
+  }
+}
+
+/* Mobile 360px-599px: 2x2 + full-width 5th card */
+@media (max-width: 599px) and (min-width: 360px) {
+  .audience-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .audience-card:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .audience-card:last-child .audience-media img {
+    aspect-ratio: 16 / 7;
+  }
+}
+
+/* Small Mobile below 360px: clean single column */
+@media (max-width: 359px) {
+  .audience-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Offline Workshop & Certificate Gallery */
@@ -1720,10 +1821,6 @@ footer {
     grid-template-columns: repeat(3, 1fr);
   }
 
-  .audience-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-
   .cert-grid {
     grid-template-columns: repeat(3, 1fr);
   }
@@ -1895,15 +1992,6 @@ footer {
   .learn-prop-diya {
     opacity: 0.42;
     width: 96px;
-  }
-
-  .audience-grid {
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-
-  .audience-grid article:last-child {
-    grid-column: 1 / -1;
   }
 
   .certifications-section {
