@@ -848,11 +848,7 @@ h2 em {
 }
 
 .gallery-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
 }
 
 .gallery-header .eyebrow {
@@ -860,61 +856,21 @@ h2 em {
   margin: 0;
 }
 
-.gallery-controls {
-  display: flex;
-  gap: 10px;
-}
-
-.gallery-btn {
-  min-width: 44px;
-  min-height: 44px;
-  border-radius: 999px;
-  border: 1px solid rgba(224, 185, 122, 0.55);
-  background: rgba(44, 30, 22, 0.8);
-  color: var(--ivory);
-  font-size: 1.125rem;
-  cursor: pointer;
-  touch-action: manipulation;
-  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
-}
-
-.gallery-btn:hover {
-  background: var(--saffron);
-  border-color: var(--saffron);
-}
-
-.gallery-toggle {
-  padding: 0 16px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+.gallery-marquee {
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
 }
 
 .gallery-track {
   display: flex;
   gap: 18px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  overscroll-behavior-x: contain;
-  touch-action: manipulation;
-  padding: 8px 4px 16px;
-  scrollbar-width: none;
-}
-
-.gallery-track::-webkit-scrollbar {
-  display: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .gallery-track {
-    scroll-behavior: smooth;
-  }
+  width: max-content;
+  padding: 8px 0;
 }
 
 .gallery-slide {
-  flex: 0 0 clamp(270px, 31%, 370px);
+  flex: 0 0 clamp(250px, 28vw, 350px);
   margin: 0;
-  scroll-snap-align: center;
 }
 
 .gallery-thumb {
@@ -938,6 +894,15 @@ h2 em {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .gallery-track {
+    animation: gallery-marquee 38s linear infinite;
+  }
+
+  .gallery-marquee:hover .gallery-track,
+  .gallery-marquee:focus-within .gallery-track {
+    animation-play-state: paused;
+  }
+
   .gallery-thumb:hover {
     transform: translateY(-4px);
     border-color: #ecc684;
@@ -947,54 +912,22 @@ h2 em {
   .gallery-thumb:hover img {
     transform: scale(1.04);
   }
+}
 
-  @supports ((animation-timeline: view()) and (animation-range: entry)) {
-    @keyframes slide-focus {
-      0% { transform: scale(0.94); opacity: 0.72; }
-      50% { transform: scale(1); opacity: 1; }
-      100% { transform: scale(0.94); opacity: 0.72; }
-    }
-
-    .gallery-slide {
-      animation: slide-focus auto linear both;
-      animation-timeline: view(inline);
-    }
+@keyframes gallery-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
   }
 }
 
-.gallery-markers {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 12px;
-}
-
-.gallery-markers button {
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-  display: grid;
-  place-items: center;
-  touch-action: manipulation;
-}
-
-.gallery-markers button::before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  background: rgba(246, 236, 225, 0.35);
-  transition: width 0.25s ease, background-color 0.25s ease;
-}
-
-.gallery-markers button[aria-current="true"]::before {
-  width: 22px;
-  background: #e0b279;
-  outline: 1px solid rgba(251, 248, 242, 0.7);
-  outline-offset: 2px;
+@media (prefers-reduced-motion: reduce) {
+  .gallery-marquee {
+    overflow-x: auto;
+    mask-image: none;
+  }
 }
 
 /* Native Modal Lightbox */

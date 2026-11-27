@@ -78,146 +78,16 @@ if (!prefersNoMotion && "IntersectionObserver" in window) {
   });
 }
 
-// Classroom snap-carousel controls, markers & native <dialog> lightbox
-const gallery = document.querySelector(".classroom-gallery");
-const track = gallery?.querySelector(".gallery-track");
-const slides = track ? Array.from(track.querySelectorAll(".gallery-slide")) : [];
-const markersNav = gallery?.querySelector(".gallery-markers");
-const statusEl = gallery?.querySelector('[role="status"]');
-
-if (gallery && track && slides.length && markersNav) {
-  let activeIndex = 0;
-  let settleTimer;
-
-  const markers = slides.map((slide, index) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.setAttribute("aria-label", slide.dataset.markerName || `Photo ${index + 1}`);
-    if (index === 0) btn.setAttribute("aria-current", "true");
-    btn.addEventListener("click", () => scrollToSlide(index));
-    markersNav.appendChild(btn);
-    return btn;
+// Duplicate gallery slides once for seamless continuous marquee & wire native <dialog> lightbox
+const galleryTrack = document.querySelector(".gallery-track");
+if (galleryTrack && !prefersNoMotion) {
+  const originals = Array.from(galleryTrack.children);
+  originals.forEach((slide) => {
+    const clone = slide.cloneNode(true);
+    clone.setAttribute("aria-hidden", "true");
+    clone.querySelectorAll("button").forEach((b) => b.setAttribute("tabindex", "-1"));
+    galleryTrack.appendChild(clone);
   });
-
-  function nearestIndex() {
-    const center = track.scrollLeft + track.clientWidth / 2;
-    let best = 0;
-    let bestDist = Infinity;
-    slides.forEach((slide, idx) => {
-      const slideCenter = slide.offsetLeft + slide.offsetWidth / 2;
-      const dist = Math.abs(center - slideCenter);
-      if (dist < bestDist) {
-        bestDist = dist;
-        best = idx;
-      }
-    });
-    return best;
-  }
-
-  function updateMarkers(idx) {
-    if (idx === activeIndex) return;
-    activeIndex = idx;
-    markers.forEach((m, i) => {
-      if (i === idx) m.setAttribute("aria-current", "true");
-      else m.removeAttribute("aria-current");
-    });
-  }
-
-  function scrollToSlide(idx) {
-    const target = slides[(idx + slides.length) % slides.length];
-    const left = target.offsetLeft - (track.clientWidth - target.offsetWidth) / 2;
-    track.scrollTo({
-      left,
-      behavior: prefersNoMotion ? "auto" : "smooth",
-    });
-    updateMarkers((idx + slides.length) % slides.length);
-  }
-
-  gallery.querySelectorAll(".gallery-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const dir = btn.dataset.direction === "next" ? 1 : -1;
-      scrollToSlide(nearestIndex() + dir);
-    });
-  });
-
-  const onSettle = () => {
-    const idx = nearestIndex();
-    updateMarkers(idx);
-    if (statusEl) statusEl.textContent = `Classroom photo ${idx + 1} of ${slides.length}`;
-  };
-
-  track.addEventListener("scroll", () => {
-    requestAnimationFrame(() => updateMarkers(nearestIndex()));
-    if (!("onscrollend" in window)) {
-      clearTimeout(settleTimer);
-      settleTimer = setTimeout(onSettle, 140);
-    }
-  }, { passive: true });
-
-  if ("onscrollend" in window) {
-    track.addEventListener("scrollend", onSettle);
-  }
-
-  // Accessible auto-scroll (respects reduced motion, hover/focus, and Pause/Play button)
-  const autoplayToggle = gallery.querySelector("[data-autoplay-toggle]");
-  let userPaused = prefersNoMotion;
-  let pointerOrFocusPaused = false;
-  let galleryInView = true;
-  let autoplayTimer = null;
-
-  function syncToggleUI() {
-    if (!autoplayToggle) return;
-    autoplayToggle.textContent = userPaused ? "Play" : "Pause";
-    autoplayToggle.setAttribute("aria-label", userPaused ? "Play auto-scroll" : "Pause auto-scroll");
-  }
-
-  function stopAutoplay() {
-    if (autoplayTimer) {
-      clearInterval(autoplayTimer);
-      autoplayTimer = null;
-    }
-  }
-
-  function startAutoplay() {
-    stopAutoplay();
-    const lightboxOpen = document.querySelector("#classroom-lightbox")?.open;
-    if (userPaused || pointerOrFocusPaused || !galleryInView || lightboxOpen || document.hidden) return;
-    autoplayTimer = setInterval(() => {
-      scrollToSlide(nearestIndex() + 1);
-    }, 3500);
-  }
-
-  syncToggleUI();
-  autoplayToggle?.addEventListener("click", () => {
-    userPaused = !userPaused;
-    syncToggleUI();
-    if (userPaused) stopAutoplay();
-    else startAutoplay();
-  });
-
-  gallery.addEventListener("pointerenter", () => { pointerOrFocusPaused = true; stopAutoplay(); });
-  gallery.addEventListener("pointerleave", () => { pointerOrFocusPaused = false; startAutoplay(); });
-  gallery.addEventListener("focusin", () => { pointerOrFocusPaused = true; stopAutoplay(); });
-  gallery.addEventListener("focusout", (e) => {
-    if (!gallery.contains(e.relatedTarget)) {
-      pointerOrFocusPaused = false;
-      startAutoplay();
-    }
-  });
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) stopAutoplay();
-    else startAutoplay();
-  });
-
-  if ("IntersectionObserver" in window) {
-    new IntersectionObserver((entries) => {
-      galleryInView = entries[0]?.isIntersecting ?? true;
-      if (galleryInView) startAutoplay();
-      else stopAutoplay();
-    }, { threshold: 0.25 }).observe(gallery);
-  } else {
-    startAutoplay();
-  }
 }
 
 const lightbox = document.querySelector("#classroom-lightbox");
