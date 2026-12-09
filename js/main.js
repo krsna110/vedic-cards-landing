@@ -32,7 +32,7 @@ if (yearEl) {
 }
 
 // Replace this with the verified checkout/payment URL before launch.
-const CHECKOUT_URL = "";
+const CHECKOUT_URL = "https://rzp.io/rzp/Ghhub0q";
 const enrollButton = document.querySelector("#enroll-button");
 const hasVerifiedCheckout = /^https?:\/\/\S+/i.test(CHECKOUT_URL.trim());
 
